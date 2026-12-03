@@ -1,5 +1,16 @@
 # Daily Debrief — version history
 
+## v2.3 — 2026-12-03
+- Closer to Structured's look: timeline blocks are now fully soft-colored
+  rounded blocks with the icon in a circle on the left and the time range
+  above the title (no more side time column or left border); cards and
+  blocks are rounder; free time is a small quiet line instead of a dashed
+  box; the event happening right now gets an accent outline and a "Now"
+  chip; inbox rows show an icon per task.
+- Add event is now a single "+ Add event" button that expands the form
+  when tapped (with a Cancel button); after adding, it folds back to the
+  button, which briefly confirms the event was added.
+
 ## v2.2 — 2026-12-03
 - "Add event" card: title, date, start and end times, all-day toggle,
   repeat (daily / weekly / monthly), reminder, location, and notes. It

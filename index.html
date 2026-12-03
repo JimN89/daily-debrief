@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Daily Debrief v2.2 — 2026-12-03 -->
+<!-- Daily Debrief v2.3 — 2026-12-03 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--ln)}
 header b{font-size:1.4rem}.sp{flex:1}
 #clk{font-size:1.6rem;font-weight:300;font-variant-numeric:tabular-nums}
-.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:16px}
 #leave{margin:12px 12px 0;background:color-mix(in srgb,var(--ac) 14%,var(--pn));border-color:var(--ac)}
 #leave h2{margin:0 0 4px;font-size:1.5rem}
 #leave .next{font-size:2rem;font-weight:700;line-height:1.2}
@@ -37,15 +37,15 @@ h3{margin:.8em 0 .3em;font-size:1rem;color:var(--dm);font-weight:600}
 .dim{color:var(--dm)}
 .allrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln);margin-bottom:4px}
 .allchip{background:color-mix(in srgb,var(--ac) 16%,var(--pn));border:1px solid var(--ln);border-radius:999px;padding:.35em .9em;font-weight:600}
-.blk{display:grid;grid-template-columns:5.2em 2.8em minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;margin:10px 0;border-left:7px solid var(--bar);background:color-mix(in srgb,var(--bar) 15%,var(--pn))}
-.blk .btm{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
-.blk .btm .dim{display:block;font-size:.9rem;font-weight:400}
-.blk .bic{font-size:1.7rem;text-align:center;background:color-mix(in srgb,var(--bar) 25%,var(--pn));border-radius:12px;padding:.25em 0}
+.blk{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;border-radius:20px;margin:10px 0;background:color-mix(in srgb,var(--bar) 30%,var(--pn));box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.blk.now{outline:2px solid var(--ac)}
+.blk .bic{font-size:1.5rem;text-align:center;background:color-mix(in srgb,var(--bar) 45%,var(--pn));border-radius:50%;width:2.6em;height:2.6em;display:grid;place-items:center}
 .blk .btx b{display:block;font-size:1.3rem;line-height:1.25}
-.blk .btx .dim{font-size:.95rem}
+.blk .btx .tm{display:block;font-size:.95rem;color:var(--dm)}
+.nowchip{display:inline-block;background:var(--ac);color:#111;border-radius:999px;padding:.1em .6em;font-size:.85rem;font-weight:700;margin-left:6px;vertical-align:middle}
 .bell{border:0;background:none;font-size:1.05rem;padding:.3em .5em}
 .bell.set{font-weight:700}
-.gap{border:1.5px dashed var(--ln);border-radius:12px;text-align:center;color:var(--dm);padding:10px;margin:10px 0;font-size:1.05rem}
+.gap{text-align:center;color:var(--dm);padding:6px;margin:6px 0;font-size:1rem}
 .apanel{grid-column:1/-1;border-top:1px solid var(--ln);padding-top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .apanel button{padding:.3em .6em}
 .apanel input[type=number]{width:5em;background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:.3em .5em}
@@ -64,6 +64,7 @@ h3{margin:.8em 0 .3em;font-size:1rem;color:var(--dm);font-weight:600}
 .add input{flex:1;background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:.45em .6em}
 .tl{overflow:auto}
 .td{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.td .tic{font-size:1.2rem}
 .td span{flex:1;min-width:8em}
 .td.d span{text-decoration:line-through;color:var(--dm)}
 .td button{border:0;background:none;color:var(--dm)}
@@ -77,6 +78,8 @@ h3{margin:.8em 0 .3em;font-size:1rem;color:var(--dm);font-weight:600}
 .fgrid label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--tx);font-size:1rem}
 .fgrid input,.fgrid select,.fgrid textarea{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:.45em .6em;color:var(--tx);font:inherit;width:100%}
 .fgrid input:disabled{opacity:.45}
+#aeBtn{width:100%;margin:0 0 12px}
+#aeForm{margin-bottom:12px}
 #addevent .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 #aeMsg{flex:1;min-width:10em}
 .notoday{border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 18%,var(--pn));border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:1.15rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -105,7 +108,9 @@ h3{margin:.8em 0 .3em;font-size:1rem;color:var(--dm);font-weight:600}
 <main id="main">
   <section class="card" id="timeline"></section>
   <div id="side">
-    <section class="card" id="addevent">
+    <section id="addevent">
+      <button class="pri big" id="aeBtn" data-a="addtoggle">＋ Add event</button>
+      <div class="card" id="aeForm" hidden>
       <h2>➕ Add event</h2>
       <div class="fgrid">
         <label class="wide">Title<input id="aeTitle" placeholder="Event title" maxlength="200"></label>
@@ -118,8 +123,9 @@ h3{margin:.8em 0 .3em;font-size:1rem;color:var(--dm);font-weight:600}
         <label>Location<input id="aeLoc" placeholder="Where? (optional)"></label>
         <label class="wide">Notes<textarea id="aeDesc" rows="2" placeholder="Details (optional)"></textarea></label>
       </div>
-      <div class="row"><button class="pri" data-a="addevent">Add to Google Calendar</button><span id="aeMsg" class="dim"></span></div>
+      <div class="row"><button class="pri" data-a="addevent">Add to Google Calendar</button><button data-a="addcancel">Cancel</button><span id="aeMsg" class="dim"></span></div>
       <div class="notice" id="aeRO" hidden>⚠️ Google Calendar is read-only here, so new events are not saved yet. Sign in again and approve the new calendar permission to save them to Google.</div>
+      </div>
     </section>
     <section class="card" id="inbox"></section>
     <section class="card cal" id="cal"></section>
@@ -162,7 +168,7 @@ let todos=LS('dash.todos',[]),done=LS('dash.dismissed',{}),tasksErr='',inboxErr=
 let alarms=LS('dash.alarms',{});            // event key -> {min, saved:'google'}
 const memAlarms={};                         // session-only alarms (Google save denied)
 let blocked=LS('dash.blocked',{});          // task key -> {start, gid}
-let addMsg='',addDateManual=false;        // add-event form state
+let addMsg='',addDateManual=false,addOpen=false;  // add-event form state
 let calWriteDenied=false,alarmNotice='';
 let ev={},token=null,view=new Date(),sb,ac=null,ringing=null,beepT=null,wl=null,wantWake=false,alarmOpenFor=null;
 const snoozed={};
@@ -223,10 +229,10 @@ function blockHTML(e){
   const bar=colorFor(e.t);
   const custom=!!alarms[e.id]||Object.prototype.hasOwnProperty.call(memAlarms,e.id);
   const title=custom?'Custom alarm':(S.matchRem&&e.rem!=null?'Alarm set automatically':'No alarm set');
-  return `<div class="blk" style="--bar:${bar}">
-    <div class="btm">${fmt(e.s)}<span class="dim">– ${fmt(e.en)}</span></div>
+  const isNow=Date.now()>=e.s.getTime()&&Date.now()<e.en.getTime();
+  return `<div class="blk${isNow?' now':''}" style="--bar:${bar}">
     <div class="bic">${iconFor(e.t)}</div>
-    <div class="btx"><b>${esc(e.t)}</b><span class="dim">${rel(e.en-e.s)}</span></div>
+    <div class="btx"><span class="tm">${fmt(e.s)} – ${fmt(e.en)} · ${rel(e.en-e.s)}</span><b>${esc(e.t)}${isNow?'<span class="nowchip">● Now</span>':''}</b></div>
     <div><button class="bell${leadFor(e)!=null?' set':''}" data-a="alarm" data-id="${e.id}" title="${title}">${alarmLabel(e)}</button></div>
     ${alarmOpenFor===e.id?alarmPanel(e):''}
   </div>`;
@@ -239,12 +245,12 @@ function timelineHTML(d,withHead){
   if(!timed.length)return h+'<p class="dim">Nothing scheduled. Clear day.</p>';
   let cur=new Date(d);cur.setHours(6,0,0,0);
   for(const e of timed){
-    if(e.s-cur>=15*6e4)h+=`<div class="gap">☕ ${rel(e.s-cur)} free</div>`;
+    if(e.s-cur>=15*6e4)h+=`<div class="gap">⏱ ${rel(e.s-cur)} of free time</div>`;
     h+=blockHTML(e);
     if(e.en>cur)cur=e.en;
   }
   const end=new Date(d);end.setHours(21,0,0,0);
-  if(end-cur>=30*6e4)h+=`<div class="gap">☕ ${rel(end-cur)} free this evening</div>`;
+  if(end-cur>=30*6e4)h+=`<div class="gap">⏱ ${rel(end-cur)} of free time this evening</div>`;
   return h;
 }
 function nextFreeGap(durMin){
@@ -300,7 +306,7 @@ function renderInbox(){
     const key=x.id||('local:'+x.t);
     const b=blocked[key];
     const chip=b&&sameDay(new Date(b.start),t)?`<span class="chip">📅 ${fmt(new Date(b.start))}</span>`:'';
-    return `<div class="td${x.d?' d':''}"><input type="checkbox" data-a="tick" data-i="${i}" ${x.d?'checked':''}><span>${esc(x.t)}</span>${chip}<input type="time" id="blk-t-${i}" value="${defT}"><select id="blk-d-${i}"><option value="15">15m</option><option value="30" selected>30m</option><option value="60">1h</option></select><button class="blkbtn" data-a="block" data-i="${i}">Block</button><button data-a="del" data-i="${i}" title="Delete">✕</button></div>`;
+    return `<div class="td${x.d?' d':''}"><input type="checkbox" data-a="tick" data-i="${i}" ${x.d?'checked':''}><span class="tic">${iconFor(x.t)}</span><span>${esc(x.t)}</span>${chip}<input type="time" id="blk-t-${i}" value="${defT}"><select id="blk-d-${i}"><option value="15">15m</option><option value="30" selected>30m</option><option value="60">1h</option></select><button class="blkbtn" data-a="block" data-i="${i}">Block</button><button data-a="del" data-i="${i}" title="Delete">✕</button></div>`;
   }).join('')||'<p class="dim">Nothing to do. Add a task above.</p>';
   $('#inbox').innerHTML=h+'</div>';
 }
@@ -321,6 +327,9 @@ function renderAddEvent(){
   if(dt&&!addDateManual)dt.value=aeDateStr(dayView);
   const ro=$('#aeRO');if(ro)ro.hidden=!calWriteDenied;
   const m=$('#aeMsg');if(m)m.textContent=addMsg;
+  const btn=$('#aeBtn'),form=$('#aeForm');
+  if(btn){btn.hidden=addOpen;if(!addOpen)btn.textContent=addMsg.startsWith('✓')?addMsg:'＋ Add event'}
+  if(form)form.hidden=!addOpen;
 }
 function render(){
   renderLeave();renderTimeline();renderInbox();renderCal();renderAddEvent();
@@ -479,6 +488,7 @@ async function addEvent(){
     render();return;
   }
   addMsg='✓ Added to Google Calendar.';
+  addOpen=false;
   dayView=d;addDateManual=false;
   $('#aeTitle').value='';$('#aeLoc').value='';$('#aeDesc').value='';
   await refresh();
@@ -532,6 +542,8 @@ const A={
   next(){view=new Date(view.getFullYear(),view.getMonth()+1,1);refresh()},
   today(){view=new Date();view.setDate(1);dayView=new Date();refresh()},
   add(){const v=$('#ti').value.trim();if(v){todos.unshift({t:v,d:false});render();tk('','POST',{title:v})}},
+  addtoggle(){addOpen=true;addMsg='';render()},
+  addcancel(){addOpen=false;render()},
   addevent(){addEvent()},
   tick(b){const x=todos[b.dataset.i];x.d=b.checked;render();if(x.id)tk('/'+x.id,'PATCH',x.d?{status:'completed'}:{status:'needsAction',completed:null})},
   del(b){const x=todos.splice(+b.dataset.i,1)[0];render();if(x.id)tk('/'+x.id,'DELETE')},
