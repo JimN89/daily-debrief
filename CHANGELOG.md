@@ -1,5 +1,13 @@
 # Daily Debrief — version history
 
+## v2.1 — 2026-12-03
+- Tapping a calendar day now switches the main timeline to that day instead
+  of opening a popup. The day being viewed is outlined in the month
+  calendar, and when it is not today a banner at the top of the timeline
+  says so plainly ("You're viewing ... — this is not today") with a
+  "Back to today" button. The calendar's Today button also returns the
+  timeline to today. The old day popup is gone.
+
 ## v2.0 — 2026-12-03
 - Full redesign in Structured's style, built for a TV: today is one vertical
   timeline of big color-coded blocks with icons and times on the left, with

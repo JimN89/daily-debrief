@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Daily Debrief v2.0 — 2026-12-03 -->
+<!-- Daily Debrief v2.1 — 2026-12-03 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -59,6 +59,7 @@ h3{margin:.8em 0 .3em;font-size:1rem;color:var(--dm);font-weight:600}
 .ev{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid var(--ac);padding-left:4px;margin-top:2px}
 .dc em{color:var(--dm);font-size:.75rem}
 .dc:hover{outline:1px solid var(--ac)}
+.dc.sel{outline:2px solid var(--ac);outline-offset:-2px}
 .add{display:flex;gap:8px;margin-bottom:8px}
 .add input{flex:1;background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:.45em .6em}
 .tl{overflow:auto}
@@ -70,6 +71,8 @@ h3{margin:.8em 0 .3em;font-size:1rem;color:var(--dm);font-weight:600}
 .td input[type=time],.td select{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:.3em}
 .td .blkbtn{border:1px solid var(--ln);border-radius:6px;padding:.3em .7em}
 .notice{border:1px solid var(--ac);border-radius:10px;padding:10px;margin-top:10px;font-size:1rem}
+.notoday{border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 18%,var(--pn));border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:1.15rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.notoday b{font-size:1.25rem}
 #login{display:grid;place-items:center;height:100vh}
 .box{max-width:22rem;padding:2rem;text-align:center}
 #set{position:fixed;top:0;right:0;bottom:0;width:min(22rem,100%);background:var(--pn);border-left:1px solid var(--ln);padding:16px;overflow:auto;z-index:5;display:flex;flex-direction:column;gap:12px}
@@ -80,8 +83,6 @@ h3{margin:.8em 0 .3em;font-size:1rem;color:var(--dm);font-weight:600}
 .ab p{font-size:1.5rem;color:var(--dm)}
 .big{font-size:1.6rem;padding:.6em 1.4em;margin:8px}
 @keyframes pulse{to{box-shadow:inset 0 0 0 .6rem var(--ac)}}
-#daypop{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px}
-#daypop .box{max-width:34rem;width:100%;text-align:left;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:1.2rem;max-height:90vh;overflow:auto}
 @media(max-width:900px){#main{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#alarm{animation:none}}
 </style>
@@ -120,8 +121,6 @@ h3{margin:.8em 0 .3em;font-size:1rem;color:var(--dm);font-weight:600}
 <div id="alarm" hidden><div class="ab"><h1 id="aT"></h1><p id="aS"></p>
 <button class="big" data-a="stop">Turn off alarm</button><br><button data-a="snooze">Snooze 5 min</button></div></div>
 
-<div id="daypop" hidden><div class="box"><h2 id="dpT"></h2><div id="dpL"></div><br><button class="pri" data-a="closeday">Close</button></div></div>
-
 <script>
 /* ===== SET THESE THREE ===== */
 const CFG={
@@ -142,6 +141,7 @@ let blocked=LS('dash.blocked',{});          // task key -> {start, gid}
 let calWriteDenied=false,alarmNotice='';
 let ev={},token=null,view=new Date(),sb,ac=null,ringing=null,beepT=null,wl=null,wantWake=false,alarmOpenFor=null;
 const snoozed={};
+let dayView=new Date();                 // date the main timeline shows (today by default)
 view.setDate(1);
 
 /* ---------- helpers ---------- */
@@ -258,7 +258,12 @@ function renderLeave(){
   else if(alarmNotice)h+=`<div class="notice">${esc(alarmNotice)}</div>`;
   $('#leave').innerHTML=h;
 }
-function renderTimeline(){$('#timeline').innerHTML=timelineHTML(new Date(),true)}
+function renderTimeline(){
+  const notToday=!sameDay(dayView,new Date());
+  let h=timelineHTML(dayView,true);
+  if(notToday)h=`<div class="notoday">📅 You're viewing <b>${dayView.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})}</b> — this is not today. <button class="pri" data-a="backtoday">← Back to today</button></div>`+h;
+  $('#timeline').innerHTML=h;
+}
 function renderInbox(){
   const t=new Date(),defT=hm(nextFreeGap(30));
   let h=`<div class="hd"><h2>Inbox</h2><span class="dim">${todos.filter(x=>!x.d).length} open · Google Tasks</span></div>`;
@@ -279,7 +284,7 @@ function renderCal(){
   h+=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<i class="dw">${d}</i>`).join('');
   for(let i=0;i<42;i++){
     const d=new Date(g);d.setDate(g.getDate()+i);const es=onDay(d);
-    h+=`<div class="dc${d.getMonth()!==m?' o':''}${sameDay(d,t)?' t':''}" data-day="${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}"><b>${d.getDate()}</b>`+
+    h+=`<div class="dc${d.getMonth()!==m?' o':''}${sameDay(d,t)?' t':''}${sameDay(d,dayView)?' sel':''}" data-day="${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}"><b>${d.getDate()}</b>`+
       es.slice(0,3).map(e=>`<span class="ev">${e.allDay?'':fmt(e.s)+' '}${esc(e.t)}</span>`).join('')+
       (es.length>3?`<em>+${es.length-3} more</em>`:'')+`</div>`;
   }
@@ -450,7 +455,7 @@ const A={
   keepawake:keepAwake,
   prev(){view=new Date(view.getFullYear(),view.getMonth()-1,1);refresh()},
   next(){view=new Date(view.getFullYear(),view.getMonth()+1,1);refresh()},
-  today(){view=new Date();view.setDate(1);refresh()},
+  today(){view=new Date();view.setDate(1);dayView=new Date();refresh()},
   add(){const v=$('#ti').value.trim();if(v){todos.unshift({t:v,d:false});render();tk('','POST',{title:v})}},
   tick(b){const x=todos[b.dataset.i];x.d=b.checked;render();if(x.id)tk('/'+x.id,'PATCH',x.d?{status:'completed'}:{status:'needsAction',completed:null})},
   del(b){const x=todos.splice(+b.dataset.i,1)[0];render();if(x.id)tk('/'+x.id,'DELETE')},
@@ -460,14 +465,11 @@ const A={
   alarmcustom(b){const id=b.dataset.id;const inp=document.querySelector('[data-custom-for="'+id+'"]');const v=inp?+inp.value:NaN;if(isNaN(v)||v<0||v>1440){alarmNotice='Type a number of minutes from 0 to 1440.';render();return}alarmNotice='';setAlarm(id,v)},
   alarmoff(b){setAlarm(b.dataset.id,null)},
   test(){arm();ring({id:'test',t:'Test alarm',s:new Date(),allDay:false})},
-  day(b){const[y,mo,da]=b.dataset.day.split('-').map(Number),d=new Date(y,mo-1,da);
-    $('#dpT').textContent=d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
-    $('#dpL').innerHTML=timelineHTML(d,false);
-    $('#daypop').hidden=false},
-  closeday(){$('#daypop').hidden=true},
+  day(b){const[y,mo,da]=b.dataset.day.split('-').map(Number);dayView=new Date(y,mo-1,da);render()},
+  backtoday(){dayView=new Date();render()},
   stop(){stop(false)},snooze(){stop(true)}
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])return A[b.dataset.a](b);if(e.target.id==='daypop')return A.closeday();const c=e.target.closest('.dc');if(c)A.day(c)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])return A[b.dataset.a](b);const c=e.target.closest('.dc');if(c)A.day(c)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ti')A.add()});
 $('#set').addEventListener('input',e=>{
   const el=e.target,k=el.dataset.s;if(!k)return;
