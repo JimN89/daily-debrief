@@ -1,5 +1,26 @@
 # Daily Debrief — version history
 
+## v2.4 — 2026-12-03
+- Alarm fix for the always-on TV: Google's sign-in token lasts about an
+  hour, and the old code dropped back to the sign-in screen when it
+  expired, which also wiped the loaded events and stopped the alarms. The
+  app now refreshes the token in place instead (and keeps the last loaded
+  events if a refresh fails), and sign-in asks Google for offline access
+  so the token can keep renewing. One re-sign-in is still needed to pick
+  up the offline access: Settings → Reconnect Google. Also: if the
+  browser can't play sound at all, the alarm no longer dies silently —
+  the full-screen overlay still shows, and the header button says so
+  plainly instead of pretending sound is on. Also: the alarm used to try
+  to play its sound before the browser had actually switched sound on,
+  which is the usual reason it showed on screen but stayed silent. It
+  now waits for sound to be ready first, and if sound still can't start
+  it says so right on the alarm screen.
+- Add event form is now a single column, so Start sits directly above End.
+- The "+ Add event" button now keeps showing "✓ Added: <event>" after an
+  add (it survives reloads too) until the form is opened again.
+- Month calendar is bigger: wider side column, taller card, larger day
+  numbers and event lines.
+
 ## v2.3 — 2026-12-03
 - Closer to Structured's look: timeline blocks are now fully soft-colored
   rounded blocks with the icon in a circle on the left and the time range

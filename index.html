@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Daily Debrief v2.3 — 2026-12-03 -->
+<!-- Daily Debrief v2.4 — 2026-12-03 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -29,7 +29,7 @@ header b{font-size:1.4rem}.sp{flex:1}
 #leave .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .chip{background:var(--bg);border:1px solid var(--ln);border-radius:999px;padding:.3em .8em;font-size:.95rem}
 #leave .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-#main{flex:1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;padding:12px;align-items:start}
+#main{flex:1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr);gap:12px;padding:12px;align-items:start}
 #side{display:flex;flex-direction:column;gap:12px}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
 h2{margin:0;font-size:1.5rem}
@@ -49,15 +49,15 @@ h3{margin:.8em 0 .3em;font-size:1rem;color:var(--dm);font-weight:600}
 .apanel{grid-column:1/-1;border-top:1px solid var(--ln);padding-top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .apanel button{padding:.3em .6em}
 .apanel input[type=number]{width:5em;background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:.3em .5em}
-.cal{min-height:24rem}
+.cal{min-height:28rem}
 .cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(6,minmax(0,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln)}
-.dw{background:var(--pn);text-align:center;color:var(--dm);font-size:.85rem;padding:3px}
-.dc{background:var(--pn);padding:3px 4px;overflow:hidden;font-size:.8rem;min-width:0;cursor:pointer}
-.dc b{display:block;font-size:.95rem;font-weight:600}
+.dw{background:var(--pn);text-align:center;color:var(--dm);font-size:1rem;padding:6px}
+.dc{background:var(--pn);padding:8px 6px;overflow:hidden;font-size:1rem;min-width:0;cursor:pointer}
+.dc b{display:block;font-size:1.2rem;font-weight:600}
 .dc.o{opacity:.45}
 .dc.t b{background:var(--ac);color:#111;display:inline-block;border-radius:50%;min-width:1.6em;text-align:center}
-.ev{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid var(--ac);padding-left:4px;margin-top:2px}
-.dc em{color:var(--dm);font-size:.75rem}
+.ev{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid var(--ac);padding-left:4px;margin-top:2px;font-size:.95rem}
+.dc em{color:var(--dm);font-size:.85rem}
 .dc:hover{outline:1px solid var(--ac)}
 .dc.sel{outline:2px solid var(--ac);outline-offset:-2px}
 .add{display:flex;gap:8px;margin-bottom:8px}
@@ -72,7 +72,7 @@ h3{margin:.8em 0 .3em;font-size:1rem;color:var(--dm);font-weight:600}
 .td input[type=time],.td select{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:.3em}
 .td .blkbtn{border:1px solid var(--ln);border-radius:6px;padding:.3em .7em}
 .notice{border:1px solid var(--ac);border-radius:10px;padding:10px;margin-top:10px;font-size:1rem}
-.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.fgrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
 .fgrid label{display:flex;flex-direction:column;gap:4px;font-size:.95rem;color:var(--dm)}
 .fgrid label.wide{grid-column:1/-1}
 .fgrid label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--tx);font-size:1rem}
@@ -145,6 +145,9 @@ h3{margin:.8em 0 .3em;font-size:1rem;color:var(--dm);font-weight:600}
 <label>Sound<select data-s="sound"><option value="chime">Chime</option><option value="beep">Beep</option><option value="siren">Siren</option></select></label>
 <label>Volume<input type="range" min=".1" max="1" step=".1" data-s="vol"></label>
 <label>Repeat until turned off<input type="checkbox" data-s="repeat"></label>
+<h3>Google connection</h3>
+<p class="dim">If alarms stop or the dashboard signs itself out, reconnect once — this also lets it stay signed in on the TV.</p>
+<button data-a="regrant">Reconnect Google</button>
 <button data-a="test">Test alarm</button><button data-a="settings">Close</button>
 </aside>
 
@@ -168,7 +171,7 @@ let todos=LS('dash.todos',[]),done=LS('dash.dismissed',{}),tasksErr='',inboxErr=
 let alarms=LS('dash.alarms',{});            // event key -> {min, saved:'google'}
 const memAlarms={};                         // session-only alarms (Google save denied)
 let blocked=LS('dash.blocked',{});          // task key -> {start, gid}
-let addMsg='',addDateManual=false,addOpen=false;  // add-event form state
+let addMsg=LS('dash.lastAdded',''),addDateManual=false,addOpen=false;  // add-event form state
 let calWriteDenied=false,alarmNotice='';
 let ev={},token=null,view=new Date(),sb,ac=null,ringing=null,beepT=null,wl=null,wantWake=false,alarmOpenFor=null;
 const snoozed={};
@@ -338,7 +341,7 @@ function render(){
 }
 
 /* ---------- auth + calendar ---------- */
-function signIn(consent){sb.auth.signInWithOAuth({provider:'google',options:{scopes:'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/tasks',redirectTo:location.origin+location.pathname,...(consent===true?{queryParams:{prompt:'consent'}}:{})}})}
+function signIn(consent){sb.auth.signInWithOAuth({provider:'google',options:{scopes:'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/tasks',redirectTo:location.origin+location.pathname,queryParams:{access_type:'offline',...(consent===true?{prompt:'consent'}:{})}}})}
 function showLogin(msg,auto){
   $('#app').hidden=true;$('#login').hidden=false;$('#lm').textContent=msg||'Sign in to see your calendar.';
   if(auto&&Date.now()-LS('dash.lastauth',0)>12e4){save('dash.lastauth',Date.now());signIn()}
@@ -346,8 +349,21 @@ function showLogin(msg,auto){
 const TB='https://tasks.googleapis.com/tasks/v1/lists/@default/tasks';
 const CAL='https://www.googleapis.com/calendar/v3/calendars/primary/events';
 async function api(u,o={}){
-  const r=await fetch(u,{...o,headers:{Authorization:'Bearer '+token,...(o.body?{'Content-Type':'application/json'}:{})}});
-  if(r.status===401){token=null;showLogin('Google connection expired. Reconnecting…',true);throw new Error('auth')}
+  const headers=()=>({Authorization:'Bearer '+token,...(o.body?{'Content-Type':'application/json'}:{})});
+  let r=await fetch(u,{...o,headers:headers()});
+  if(r.status===401){
+    /* Google's token lasts about an hour. Try a fresh one from the session
+       before giving up and sending the user back to sign in. */
+    try{
+      const {data:{session}}=await sb.auth.getSession();
+      if(session&&session.provider_token&&session.provider_token!==token){
+        token=session.provider_token;
+        r=await fetch(u,{...o,headers:headers()});
+        if(r.status!==401)return r;
+      }
+    }catch(e){}
+    token=null;showLogin('Google connection expired. Reconnecting…',true);throw new Error('auth');
+  }
   return r;
 }
 async function loadTasks(){
@@ -373,17 +389,19 @@ async function load(a,b){
   });
 }
 async function refresh(){
+  const keep=ev;
   try{
     const g=gridStart(view),ge=new Date(g);ge.setDate(g.getDate()+42);
     const t=new Date();t.setHours(0,0,0,0);const t3=new Date(t);t3.setDate(t.getDate()+3);
     ev={};await Promise.all([load(g,ge),load(t,t3),loadTasks()]);
-  }catch(e){}
+  }catch(e){ev=keep}
   if(token&&!alarmOpenFor&&document.activeElement.tagName!=='INPUT')render();
 }
 async function init(){
   apply();
   if(CFG.SUPABASE_URL.includes('YOUR-PROJECT'))return showLogin('Add your Supabase URL and anon key at the top of index.html.');
   sb=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+  sb.auth.onAuthStateChange((_e,session)=>{if(session&&session.provider_token)token=session.provider_token});
   const {data:{session}}=await sb.auth.getSession();
   if(!session)return showLogin();
   if(CFG.ALLOWED_EMAILS.length&&!CFG.ALLOWED_EMAILS.includes(session.user.email)){await sb.auth.signOut();return showLogin('That Google account is not allowed here.')}
@@ -487,7 +505,7 @@ async function addEvent(){
     else addMsg='Google Calendar said no (error '+r.status+'). Nothing was added.';
     render();return;
   }
-  addMsg='✓ Added to Google Calendar.';
+  addMsg='✓ Added: '+title.slice(0,40);save('dash.lastAdded',addMsg);
   addOpen=false;
   dayView=d;addDateManual=false;
   $('#aeTitle').value='';$('#aeLoc').value='';$('#aeDesc').value='';
@@ -496,23 +514,31 @@ async function addEvent(){
 
 /* ---------- alarms ---------- */
 async function wake(){try{wl=await navigator.wakeLock.request('screen')}catch{}}
-function arm(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();wake();$('#arm').textContent='🔔 Alarms on'}
+function arm(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}wake();const b=$('#arm');if(b)b.textContent=ac?'🔔 Alarms on':'🔕 No sound on this device'}
 async function keepAwake(){
   try{wl=await navigator.wakeLock.request('screen');wantWake=true;const m=$('#wakeMsg');if(m)m.textContent='Screen will stay awake while this page is open.';}
   catch{const m=$('#wakeMsg');if(m)m.textContent='Wake Lock is not available in this browser — the TV screen may dim on its own.';}
 }
 function pattern(){
-  if(!ac)return;const n=ac.currentTime;
+  if(!ac||ac.state!=='running')return;const n=ac.currentTime;
   const q={chime:[[880,0],[1175,.25],[1568,.5]],beep:[[1000,0],[1000,.3]],siren:[[700,0],[1000,.35],[700,.7],[1000,1.05]]}[S.sound];
+  if(!q)return;
+  const v=Math.min(1,Math.max(.01,+S.vol||.7));
   q.forEach(([f,o])=>{const os=ac.createOscillator(),g=ac.createGain();
     os.type=S.sound==='siren'?'sawtooth':'sine';os.frequency.value=f;
-    g.gain.setValueAtTime(.0001,n+o);g.gain.linearRampToValueAtTime(S.vol,n+o+.02);g.gain.exponentialRampToValueAtTime(.001,n+o+.25);
+    g.gain.setValueAtTime(.0001,n+o);g.gain.linearRampToValueAtTime(v,n+o+.02);g.gain.exponentialRampToValueAtTime(.001,n+o+.25);
     os.connect(g);g.connect(ac.destination);os.start(n+o);os.stop(n+o+.3)});
 }
-function ring(e){
+async function ring(e){
   ringing=e;$('#alarm').hidden=false;$('#aT').textContent=e.t;
-  $('#aS').textContent=e.allDay?'':fmt(e.s)+(ac?'':' · tap anywhere to enable sound');
-  pattern();clearInterval(beepT);if(S.repeat)beepT=setInterval(pattern,2500);
+  $('#aS').textContent=e.allDay?'':fmt(e.s);
+  /* Wait for the browser to actually switch sound on before playing.
+     Scheduling notes while it is still waking up is the usual reason
+     an alarm shows but stays silent. */
+  let sounded=false;
+  if(ac){try{await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,1500))])}catch{}}
+  if(ac&&ac.state==='running'){sounded=true;pattern();clearInterval(beepT);if(S.repeat)beepT=setInterval(pattern,2500)}
+  if(!sounded){const note='sound could not start on this device — showing silently';$('#aS').textContent=$('#aS').textContent?$('#aS').textContent+' · '+note:note}
   if(navigator.vibrate)navigator.vibrate([300,150,300]);
 }
 function stop(snooze){
@@ -542,7 +568,7 @@ const A={
   next(){view=new Date(view.getFullYear(),view.getMonth()+1,1);refresh()},
   today(){view=new Date();view.setDate(1);dayView=new Date();refresh()},
   add(){const v=$('#ti').value.trim();if(v){todos.unshift({t:v,d:false});render();tk('','POST',{title:v})}},
-  addtoggle(){addOpen=true;addMsg='';render()},
+  addtoggle(){addOpen=true;addMsg='';save('dash.lastAdded','');render()},
   addcancel(){addOpen=false;render()},
   addevent(){addEvent()},
   tick(b){const x=todos[b.dataset.i];x.d=b.checked;render();if(x.id)tk('/'+x.id,'PATCH',x.d?{status:'completed'}:{status:'needsAction',completed:null})},
