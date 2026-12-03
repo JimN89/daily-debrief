@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Daily Debrief v2.4 — 2026-12-03 -->
+<!-- Daily Debrief v2.5 — 2026-12-03 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -103,7 +103,7 @@ h3{margin:.8em 0 .3em;font-size:1rem;color:var(--dm);font-weight:600}
 
 <div id="app" hidden>
 <header><b>Daily debrief</b><span class="clk" id="clk"></span><span class="dim" id="dateline"></span><span class="sp"></span>
-<button id="arm" data-a="arm">🔕 Tap to enable alarm sound</button><button id="tvbtn" data-a="tv">📺 TV size: off</button><button data-a="settings">Settings</button><button data-a="out">Sign out</button></header>
+<button id="arm" data-a="arm">🔕 Tap to enable alarm sound</button><button id="tvbtn" data-a="tv">📺 TV size: off</button><button data-a="refreshNow">↻ Refresh</button><button data-a="settings">Settings</button><button data-a="out">Sign out</button></header>
 <section id="leave" class="card"></section>
 <main id="main">
   <section class="card" id="timeline"></section>
@@ -415,7 +415,7 @@ async function init(){
   const aeS=$('#aeStart'),aeE=$('#aeEnd');if(aeS)aeS.value=String(hh).padStart(2,'0')+':00';if(aeE)aeE.value=String(hh+1).padStart(2,'0')+':00';
   render();refresh();['click','touchend','keydown'].forEach(t=>document.addEventListener(t,arm,{once:true,capture:true}));
   setInterval(()=>{const c=$('#clk');if(c)c.textContent=clock();if(new Date().getSeconds()===0&&document.activeElement.tagName!=='INPUT'&&!alarmOpenFor)render()},1000);
-  setInterval(check,15000);setInterval(refresh,3e5);
+  setInterval(check,15000);setInterval(refresh,6e4);
 }
 
 /* ---------- calendar writes (need read-and-write permission) ---------- */
@@ -467,12 +467,23 @@ async function blockTask(i){
     else inboxErr='Could not add this to Google Calendar (error '+r.status+').';
     render();return;
   }
-  const j=await r.json();
-  blocked[x.id||('local:'+x.t)]={start:start.toISOString(),gid:j.id};save('dash.blocked',blocked);
-  inboxErr='';await refresh();
+  let j=null;try{j=await r.json()}catch(e){}
+  blocked[x.id||('local:'+x.t)]={start:start.toISOString(),gid:j?j.id:null};save('dash.blocked',blocked);
+  inboxErr='';await refresh();insertEv(j);
+  if(document.activeElement)document.activeElement.blur();
+  render();
 }
 
 /* ---------- add event (creates a real Google Calendar event) ---------- */
+/* Put a freshly created Google event into the local list so it shows
+   right away, even if it falls outside the date range the app loads. */
+function insertEv(j){
+  if(!j||!j.id||!j.start)return;
+  const s=new Date(j.start.dateTime||j.start.date+'T00:00'),en=new Date(j.end.dateTime||j.end.date+'T00:00');
+  const id=j.id+s.getTime();
+  const o=(j.reminders&&j.reminders.overrides||[]).filter(x=>x.method==='popup').map(x=>x.minutes);
+  ev[id]={id,gid:j.id,t:j.summary||'(No title)',s,en,allDay:!!j.start.date,rem:o.length?Math.max(...o):null};
+}
 async function addEvent(){
   const title=$('#aeTitle').value.trim();
   const dateV=$('#aeDate').value,startV=$('#aeStart').value,endV=$('#aeEnd').value;
@@ -505,11 +516,14 @@ async function addEvent(){
     else addMsg='Google Calendar said no (error '+r.status+'). Nothing was added.';
     render();return;
   }
+  let created=null;try{created=await r.json()}catch(e){}
   addMsg='✓ Added: '+title.slice(0,40);save('dash.lastAdded',addMsg);
   addOpen=false;
   dayView=d;addDateManual=false;
   $('#aeTitle').value='';$('#aeLoc').value='';$('#aeDesc').value='';
-  await refresh();
+  await refresh();insertEv(created);
+  if(document.activeElement)document.activeElement.blur();
+  render();
 }
 
 /* ---------- alarms ---------- */
@@ -560,6 +574,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(ac||want
 /* ---------- events ---------- */
 const A={
   signin:signIn,regrant(){signIn(true)},arm,
+  refreshNow(){refresh()},
   settings(){$('#set').hidden=!$('#set').hidden},
   out(){sb.auth.signOut().then(()=>location.reload())},
   tv(){S.tv=!S.tv;save('dash.settings',S);apply();render()},

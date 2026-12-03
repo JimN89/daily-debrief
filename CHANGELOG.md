@@ -1,5 +1,15 @@
 # Daily Debrief — version history
 
+## v2.5 — 2026-12-03
+- Live updates: adding an event or blocking a task now shows it on the
+  timeline right away — no page reload. The new event is put straight
+  into the timeline even if it falls outside the loaded date range, and
+  the screen refreshes itself instead of skipping the redraw while a
+  field is focused. Things added from the phone or Google Calendar now
+  appear within about a minute (the background refresh went from every
+  5 minutes to every minute). There is also a ↻ Refresh button in the
+  header for an instant manual update.
+
 ## v2.4 — 2026-12-03
 - Alarm fix for the always-on TV: Google's sign-in token lasts about an
   hour, and the old code dropped back to the sign-in screen when it
