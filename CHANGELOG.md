@@ -1,5 +1,28 @@
 # Daily Debrief — version history
 
+## v2.0 — 2026-12-03
+- Full redesign in Structured's style, built for a TV: today is one vertical
+  timeline of big color-coded blocks with icons and times on the left, with
+  all-day tasks in a row at the top and free-time gaps labelled on the day.
+- Inbox panel for untimed Google Tasks, with a Block control on each task
+  that creates a real Google Calendar event for it in the next free gap
+  (needs the calendar permission widened to read-and-write; if it is still
+  read-only, the app says so plainly and does not crash).
+- "Leave on time" card above the timeline: next alarm and leave-by time,
+  active-alarm chips, Enable Sound, Keep TV Screen Awake (Wake Lock),
+  and Test Alarm.
+- Per-event alarms: a Set alarm control on every timeline event with preset
+  intervals before the event (at start, 5, 10, 15, 30, 45, 60, 90, 120
+  minutes) plus a box to type an exact number of minutes (0–1440). Alarms
+  are saved back to the event's Google Calendar reminder when permitted;
+  otherwise they are kept on the page only for the session and the app says
+  so. No focus timer.
+- TV size toggle that scales all type up for across-the-room reading.
+- Month calendar card kept: tap any day to see that day's timeline.
+- Sign-in, allowed-email check, Calendar + Tasks reads, and the existing
+  alarm behavior (Google-reminder matching, full-screen ringing overlay,
+  Snooze 5 min, Test alarm) are unchanged from v1.1.
+
 ## v1.1 — 2026-11-21
 - Tap any calendar day to see that day's full event list (tap outside the list or Close to dismiss).
 
