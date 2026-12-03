@@ -292,7 +292,7 @@ function render(){
 }
 
 /* ---------- auth + calendar ---------- */
-function signIn(consent){sb.auth.signInWithOAuth({provider:'google',options:{scopes:'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/tasks',redirectTo:location.origin+location.pathname,...(consent===true?{queryParams:{prompt:'consent'}}:{})}})}
+function signIn(consent){sb.auth.signInWithOAuth({provider:'google',options:{scopes:'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/tasks',redirectTo:location.origin+location.pathname,...(consent===true?{queryParams:{prompt:'consent'}}:{})}})}
 function showLogin(msg,auto){
   $('#app').hidden=true;$('#login').hidden=false;$('#lm').textContent=msg||'Sign in to see your calendar.';
   if(auto&&Date.now()-LS('dash.lastauth',0)>12e4){save('dash.lastauth',Date.now());signIn()}
