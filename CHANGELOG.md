@@ -1,5 +1,15 @@
 # Daily Debrief — version history
 
+## v2.2 — 2026-12-03
+- "Add event" card: title, date, start and end times, all-day toggle,
+  repeat (daily / weekly / monthly), reminder, location, and notes. It
+  creates a real event in Google Calendar, so it shows up on the phone and
+  everywhere else the calendar does — and the timeline jumps to that day so
+  the new event is visible right away. The date defaults to the day being
+  viewed (picking a date by hand keeps it). Needs the calendar permission
+  widened to read-and-write; if it is still read-only, the card says so
+  plainly instead of failing quietly.
+
 ## v2.1 — 2026-12-03
 - Tapping a calendar day now switches the main timeline to that day instead
   of opening a popup. The day being viewed is outlined in the month

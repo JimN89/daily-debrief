@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Daily Debrief v2.1 — 2026-12-03 -->
+<!-- Daily Debrief v2.2 — 2026-12-03 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -71,6 +71,14 @@ h3{margin:.8em 0 .3em;font-size:1rem;color:var(--dm);font-weight:600}
 .td input[type=time],.td select{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:.3em}
 .td .blkbtn{border:1px solid var(--ln);border-radius:6px;padding:.3em .7em}
 .notice{border:1px solid var(--ac);border-radius:10px;padding:10px;margin-top:10px;font-size:1rem}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.fgrid label{display:flex;flex-direction:column;gap:4px;font-size:.95rem;color:var(--dm)}
+.fgrid label.wide{grid-column:1/-1}
+.fgrid label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--tx);font-size:1rem}
+.fgrid input,.fgrid select,.fgrid textarea{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:.45em .6em;color:var(--tx);font:inherit;width:100%}
+.fgrid input:disabled{opacity:.45}
+#addevent .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+#aeMsg{flex:1;min-width:10em}
 .notoday{border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 18%,var(--pn));border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:1.15rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .notoday b{font-size:1.25rem}
 #login{display:grid;place-items:center;height:100vh}
@@ -97,6 +105,22 @@ h3{margin:.8em 0 .3em;font-size:1rem;color:var(--dm);font-weight:600}
 <main id="main">
   <section class="card" id="timeline"></section>
   <div id="side">
+    <section class="card" id="addevent">
+      <h2>➕ Add event</h2>
+      <div class="fgrid">
+        <label class="wide">Title<input id="aeTitle" placeholder="Event title" maxlength="200"></label>
+        <label>Date<input id="aeDate" type="date"></label>
+        <label>Start<input id="aeStart" type="time" value="09:00"></label>
+        <label>End<input id="aeEnd" type="time" value="10:00"></label>
+        <label class="chk"><input id="aeAllDay" type="checkbox"> All-day event</label>
+        <label>Repeat<select id="aeRecur"><option value="">Does not repeat</option><option value="DAILY">Daily</option><option value="WEEKLY">Weekly</option><option value="MONTHLY">Monthly</option></select></label>
+        <label>Reminder<select id="aeRem"><option value="">No reminder</option><option value="0">At start</option><option value="5">5 min before</option><option value="10" selected>10 min before</option><option value="15">15 min before</option><option value="30">30 min before</option><option value="60">1 hour before</option></select></label>
+        <label>Location<input id="aeLoc" placeholder="Where? (optional)"></label>
+        <label class="wide">Notes<textarea id="aeDesc" rows="2" placeholder="Details (optional)"></textarea></label>
+      </div>
+      <div class="row"><button class="pri" data-a="addevent">Add to Google Calendar</button><span id="aeMsg" class="dim"></span></div>
+      <div class="notice" id="aeRO" hidden>⚠️ Google Calendar is read-only here, so new events are not saved yet. Sign in again and approve the new calendar permission to save them to Google.</div>
+    </section>
     <section class="card" id="inbox"></section>
     <section class="card cal" id="cal"></section>
   </div>
@@ -138,6 +162,7 @@ let todos=LS('dash.todos',[]),done=LS('dash.dismissed',{}),tasksErr='',inboxErr=
 let alarms=LS('dash.alarms',{});            // event key -> {min, saved:'google'}
 const memAlarms={};                         // session-only alarms (Google save denied)
 let blocked=LS('dash.blocked',{});          // task key -> {start, gid}
+let addMsg='',addDateManual=false;        // add-event form state
 let calWriteDenied=false,alarmNotice='';
 let ev={},token=null,view=new Date(),sb,ac=null,ringing=null,beepT=null,wl=null,wantWake=false,alarmOpenFor=null;
 const snoozed={};
@@ -168,6 +193,7 @@ function iconFor(t){t=String(t).toLowerCase();
   if(/work|shift|office|job/.test(t))return '💼';
   return '📅'}
 const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+const aeDateStr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
 /* ---------- alarm lead resolution ---------- */
 /* Custom alarm wins; otherwise the event's Google reminder (if matched);
@@ -290,8 +316,14 @@ function renderCal(){
   }
   $('#cal').innerHTML=h+'</div>';
 }
+function renderAddEvent(){
+  const dt=$('#aeDate');
+  if(dt&&!addDateManual)dt.value=aeDateStr(dayView);
+  const ro=$('#aeRO');if(ro)ro.hidden=!calWriteDenied;
+  const m=$('#aeMsg');if(m)m.textContent=addMsg;
+}
 function render(){
-  renderLeave();renderTimeline();renderInbox();renderCal();
+  renderLeave();renderTimeline();renderInbox();renderCal();renderAddEvent();
   const tb=$('#tvbtn');if(tb)tb.textContent='📺 TV size: '+(S.tv?'on':'off');
   const dl=$('#dateline');if(dl)dl.textContent=new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
 }
@@ -350,6 +382,10 @@ async function init(){
   if(!token)return showLogin('Reconnecting to Google…',true);
   $('#login').hidden=true;$('#app').hidden=false;
   document.querySelectorAll('#set [data-s]').forEach(el=>{const v=S[el.dataset.s];el.type==='checkbox'?el.checked=v:el.value=v});
+  const aeAll=$('#aeAllDay');if(aeAll)aeAll.addEventListener('change',e=>{const dis=e.target.checked;$('#aeStart').disabled=dis;$('#aeEnd').disabled=dis});
+  const aeDt=$('#aeDate');if(aeDt)aeDt.addEventListener('input',()=>{addDateManual=true});
+  const nh=new Date();let hh=nh.getHours()+1;if(hh>21)hh=9;
+  const aeS=$('#aeStart'),aeE=$('#aeEnd');if(aeS)aeS.value=String(hh).padStart(2,'0')+':00';if(aeE)aeE.value=String(hh+1).padStart(2,'0')+':00';
   render();refresh();['click','touchend','keydown'].forEach(t=>document.addEventListener(t,arm,{once:true,capture:true}));
   setInterval(()=>{const c=$('#clk');if(c)c.textContent=clock();if(new Date().getSeconds()===0&&document.activeElement.tagName!=='INPUT'&&!alarmOpenFor)render()},1000);
   setInterval(check,15000);setInterval(refresh,3e5);
@@ -409,6 +445,45 @@ async function blockTask(i){
   inboxErr='';await refresh();
 }
 
+/* ---------- add event (creates a real Google Calendar event) ---------- */
+async function addEvent(){
+  const title=$('#aeTitle').value.trim();
+  const dateV=$('#aeDate').value,startV=$('#aeStart').value,endV=$('#aeEnd').value;
+  const allDay=$('#aeAllDay').checked;
+  if(!title){addMsg='Give the event a title first.';renderAddEvent();return}
+  if(!dateV){addMsg='Pick a date first.';renderAddEvent();return}
+  const [y,mo,da]=dateV.split('-').map(Number);
+  const d=new Date(y,mo-1,da);
+  let body={summary:title};
+  if(allDay){
+    const endD=new Date(y,mo-1,da+1);
+    body.start={date:dateV};body.end={date:aeDateStr(endD)};
+  }else{
+    if(!startV||!endV){addMsg='Pick a start and end time.';renderAddEvent();return}
+    const [sh,sm]=startV.split(':').map(Number),[eh,em]=endV.split(':').map(Number);
+    const s=new Date(y,mo-1,da,sh,sm),e=new Date(y,mo-1,da,eh,em);
+    if(e<=s){addMsg='The end time has to be after the start time.';renderAddEvent();return}
+    body.start={dateTime:s.toISOString()};body.end={dateTime:e.toISOString()};
+  }
+  const loc=$('#aeLoc').value.trim();if(loc)body.location=loc;
+  const desc=$('#aeDesc').value.trim();if(desc)body.description=desc;
+  const rem=$('#aeRem').value;
+  body.reminders=rem===''?{useDefault:false,overrides:[]}:{useDefault:false,overrides:[{method:'popup',minutes:+rem}]};
+  const rec=$('#aeRecur').value;if(rec)body.recurrence=['RRULE:FREQ='+rec];
+  let r;
+  try{r=await api(CAL,{method:'POST',body:JSON.stringify(body)});}
+  catch(err){if(!token)return;addMsg='Could not reach Google Calendar — check your connection and try again.';renderAddEvent();return}
+  if(!r.ok){
+    if(r.status===403){calWriteDenied=true;addMsg='Google Calendar is read-only here — sign in again and approve the new calendar permission, then try again.';}
+    else addMsg='Google Calendar said no (error '+r.status+'). Nothing was added.';
+    render();return;
+  }
+  addMsg='✓ Added to Google Calendar.';
+  dayView=d;addDateManual=false;
+  $('#aeTitle').value='';$('#aeLoc').value='';$('#aeDesc').value='';
+  await refresh();
+}
+
 /* ---------- alarms ---------- */
 async function wake(){try{wl=await navigator.wakeLock.request('screen')}catch{}}
 function arm(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();wake();$('#arm').textContent='🔔 Alarms on'}
@@ -457,6 +532,7 @@ const A={
   next(){view=new Date(view.getFullYear(),view.getMonth()+1,1);refresh()},
   today(){view=new Date();view.setDate(1);dayView=new Date();refresh()},
   add(){const v=$('#ti').value.trim();if(v){todos.unshift({t:v,d:false});render();tk('','POST',{title:v})}},
+  addevent(){addEvent()},
   tick(b){const x=todos[b.dataset.i];x.d=b.checked;render();if(x.id)tk('/'+x.id,'PATCH',x.d?{status:'completed'}:{status:'needsAction',completed:null})},
   del(b){const x=todos.splice(+b.dataset.i,1)[0];render();if(x.id)tk('/'+x.id,'DELETE')},
   block(b){blockTask(+b.dataset.i)},
